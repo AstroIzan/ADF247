@@ -52,83 +52,42 @@ export class Time24Component {
   }
 }
 
-const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
-const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
-
 @Component({
   selector: 'app-date24',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => Date24Component), multi: true }],
   template: `
-    <div class="d24">
-      <select class="d24-sel" aria-label="Dia" [disabled]="disabled" (change)="onPart('day', $any($event.target).value)">
-        <option value="" [selected]="day === ''">dd</option>
-        @for (d of days; track d) { <option [value]="d" [selected]="d === day">{{ d }}</option> }
-      </select>
-      <span class="d24-sep">/</span>
-      <select class="d24-sel" aria-label="Mes" [disabled]="disabled" (change)="onPart('month', $any($event.target).value)">
-        <option value="" [selected]="month === ''">mm</option>
-        @for (m of months; track m) { <option [value]="m" [selected]="m === month">{{ m }}</option> }
-      </select>
-      <span class="d24-sep">/</span>
-      <select class="d24-sel d24-year" aria-label="Any" [disabled]="disabled" (change)="onPart('year', $any($event.target).value)">
-        <option value="" [selected]="year === ''">aaaa</option>
-        @for (y of years(); track y) { <option [value]="y" [selected]="y === year">{{ y }}</option> }
-      </select>
-    </div>
+    <input class="d24-input" type="date" [value]="current" [disabled]="disabled" (change)="onInput($any($event.target).value)" (blur)="onTouched()" />
   `,
   styles: [`
     :host { display: block; min-width: 0; max-width: 100%; }
-    .d24 { display: flex; align-items: center; gap: 4px; min-width: 0; }
-    .d24-sel { flex: 1 1 0; min-width: 0; width: 100%; box-sizing: border-box; min-height: 46px; padding: 8px 0; font-size: 1rem; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; background-image: none; border: 1px solid #cbd5e1; border-radius: 8px; background-color: #fff; }
-    .d24-year { flex-grow: 1.5; }
-    .d24-sep { font-weight: 700; }
+    .d24-input { width: 100%; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 8px 10px; font-size: 1rem; }
   `],
 })
 export class Date24Component implements ControlValueAccessor {
   private readonly cdr = inject(ChangeDetectorRef);
-  readonly days = DAYS;
-  readonly months = MONTHS;
-  day = '';
-  month = '';
-  year = '';
+  current = '';
   @Input() disabled = false;
   @Input() set value(raw: string | null | undefined) { this.parse(raw); }
   @Output() valueChange = new EventEmitter<string>();
   private onChange: (value: string) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
-
-  years() {
-    const current = new Date().getFullYear();
-    const list: number[] = [];
-    for (let y = current - 2; y <= current + 5; y++) list.push(y);
-    const own = Number(this.year);
-    if (own && !list.includes(own)) list.push(own);
-    return list.sort((a, b) => a - b).map(String);
-  }
+  onTouched: () => void = () => undefined;
 
   writeValue(raw: string | null): void { this.parse(raw); this.cdr.markForCheck(); }
   registerOnChange(fn: (value: string) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
   setDisabledState(disabled: boolean): void { this.disabled = disabled; this.cdr.markForCheck(); }
 
-  onPart(part: 'day' | 'month' | 'year', value: string) {
-    this[part] = value;
-    if (this.day && this.month && this.year) {
-      const max = new Date(Number(this.year), Number(this.month), 0).getDate();
-      if (Number(this.day) > max) this.day = String(max).padStart(2, '0');
-    }
-    const out = this.day && this.month && this.year ? `${this.year}-${this.month}-${this.day}` : '';
-    this.onChange(out);
-    this.onTouched();
-    this.valueChange.emit(out);
+  onInput(value: string) {
+    this.current = value;
+    this.onChange(value);
+    this.valueChange.emit(value);
   }
 
   private parse(raw: string | null | undefined) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(raw ?? ''));
-    if (match) { this.year = match[1]; this.month = match[2]; this.day = match[3]; }
-    else if (!raw) { this.year = ''; this.month = ''; this.day = ''; }
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(String(raw ?? ''));
+    this.current = match ? match[1] : '';
   }
 }
 
