@@ -891,3 +891,9 @@ body .slot-remove { background: #fff; color: #a30824; border: 1px solid #e6b8c0;
   .cfs-stats { grid-template-columns: 1fr 1fr; }
   .cfs-stats .cfs-stat:first-child { grid-column: 1 / -1; }
 }
+
+.iv-pop{display:flex;flex-direction:column;gap:4px;font-family:inherit;font-size:13px}
+.iv-pop strong{font-size:14px}
+.iv-pop span{color:#4b5563}
+.iv-pop-btn{margin-top:6px;border:0;border-radius:8px;padding:7px 12px;background:#f97316;color:#fff;font-weight:600;cursor:pointer}
+.iv-pop-btn:hover{background:#ea580c}

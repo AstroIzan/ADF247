@@ -103,6 +103,21 @@
     <app-campaign-forms></app-campaign-forms>
   }
   @if (activeTab() === 'intervencions') {
+  @if (intervencions().length > 0) {
+    <section class="hours-table-card iv-map-card">
+      <div class="hours-table-head">
+        <div>
+          <p class="table-kicker">Mapa</p>
+          <h2>Ubicació de les intervencions</h2>
+        </div>
+        <span>{{ mappedCount() }} al mapa</span>
+      </div>
+      <div #ivMap class="iv-map"></div>
+      @if (mappedCount() < intervencions().length) {
+        <p class="iv-map-note">{{ intervencions().length - mappedCount() }} intervencions sense ubicació no surten al mapa.</p>
+      }
+    </section>
+  }
   <section class="hours-table-card">
     <div class="hours-table-head">
       <div>
