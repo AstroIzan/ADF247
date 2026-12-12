@@ -9,7 +9,7 @@
 .vm-panel { border: 1px solid #e1e5ea; border-radius: 10px; padding: 12px; min-width: 0; box-sizing: border-box; }
 .vm-panel h4 { margin: 12px 0 8px; }
 .vm-panel h4:first-child { margin-top: 0; }
-.vm-info { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 12px; }
+.vm-info { display: grid; align-items: center; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 12px; }
 .vm-info dt { font-weight: 600; color: #4b5563; }
 .vm-info dd { margin: 0; overflow-wrap: anywhere; }
 small { color: #6b7280; display: inline-block; }
