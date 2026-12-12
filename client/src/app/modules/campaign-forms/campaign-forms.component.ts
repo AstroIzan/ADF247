@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CampaignFormRecord, DataService, User } from '../../services/data.service';
 
@@ -12,6 +12,28 @@ import { CampaignFormRecord, DataService, User } from '../../services/data.servi
 export class CampaignFormsComponent implements OnInit {
   campaignForms = signal<CampaignFormRecord[]>([]);
   users = signal<User[]>([]);
+  fDateFrom = signal('');
+  fDateTo = signal('');
+  fUser = signal('');
+  userOptions = computed(() => {
+    const carnets = new Set<string>();
+    const ids = new Set<number>();
+    for (const f of this.campaignForms()) {
+      if (f.createdByNCarnet) carnets.add(f.createdByNCarnet);
+      if (f.responsableId) ids.add(f.responsableId);
+    }
+    return this.users().filter((u) => ids.has(u.id) || carnets.has(u.nCarnet)).map((u) => ({ id: u.id, label: `${u.name} ${u.lastName ?? ''}`.trim() }));
+  });
+  filteredForms = computed(() => {
+    const from = this.fDateFrom(), to = this.fDateTo(), user = this.users().find((u) => String(u.id) === this.fUser());
+    return this.campaignForms().filter((f) => {
+      const day = String(f.dia ?? '').slice(0, 10);
+      return (!from || day >= from) && (!to || day <= to) &&
+        (!user || f.responsableId === user.id || f.createdByNCarnet === user.nCarnet);
+    });
+  });
+  hasFilters = computed(() => !!(this.fDateFrom() || this.fDateTo() || this.fUser()));
+  clearFilters() { this.fDateFrom.set(''); this.fDateTo.set(''); this.fUser.set(''); }
   loadingCampaignForms = signal(false);
   campaignFormsError = signal('');
   campaignFormsExpandedIds = signal<number[]>([]);

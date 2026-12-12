@@ -1,5 +1,9 @@
 .content-card {
-  padding: 9px;
+  padding: 18px;
+  border: 1px solid #d9e0e7;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(24, 34, 48, .055);
 }
 
 .card-head {
@@ -179,3 +183,14 @@
 .btn-sm { min-height: 32px; padding: 6px 10px; font-size: 12px; }
 .content-card .btn-secondary { border-color: #c2ccd7; background: #fff; color: #2a3544; }
 @media (max-width: 720px) { .campaign-forms-detail-grid { grid-template-columns: 1fr; } }
+
+.card-kicker { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.card-head { align-items: flex-end; padding: 0; }
+.card-head h3 { margin: 4px 0 0; }
+.card-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.card-badge { border-radius: 999px; background: #eef2f6; color: #5c6b7d; font-size: 12px; font-weight: 750; padding: 6px 9px; white-space: nowrap; }
+.cf-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; align-items: end; }
+.cf-filters label { display: grid; gap: 4px; min-width: 0; color: #657286; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.cf-filters input, .cf-filters select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; height: 38px; padding: 0 10px; border: 1px solid #cfd6df; border-radius: 9px; background: #fff; color: #202020; font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.cf-clear { height: 38px; border: 1px solid #f0b000; border-radius: 9px; background: #fff7dd; color: #1c1b18; font: inherit; font-weight: 700; padding: 0 12px; cursor: pointer; }
+@media (max-width: 520px) { .content-card { padding: 12px; } .card-head { flex-direction: column; align-items: stretch; gap: 8px; } .card-head-right { justify-content: space-between; } }

@@ -1,23 +1,38 @@
 <section class="content-card">
           <div class="card-head">
             <div>
-              <p class="card-kicker">Registre operatiu</p>
-              <h3>Formularis de campanya</h3>
+              <p class="card-kicker">Campanya</p>
+              <h3>Formularis</h3>
             </div>
-            <button class="btn btn-secondary btn-sm" (click)="loadCampaignForms()" [disabled]="loadingCampaignForms()">
-              {{ loadingCampaignForms() ? 'Actualitzant...' : 'Actualitzar' }}
-            </button>
+            <div class="card-head-right">
+              <span class="card-badge">{{ filteredForms().length }} registres</span>
+              <button class="btn btn-secondary btn-sm" (click)="loadCampaignForms()" [disabled]="loadingCampaignForms()">
+                {{ loadingCampaignForms() ? 'Actualitzant...' : 'Actualitzar' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="cf-filters">
+            <label>Des de<input type="date" [value]="fDateFrom()" (change)="fDateFrom.set($any($event.target).value)" /></label>
+            <label>Fins a<input type="date" [value]="fDateTo()" (change)="fDateTo.set($any($event.target).value)" /></label>
+            <label>Usuari
+              <select [value]="fUser()" (change)="fUser.set($any($event.target).value)">
+                <option value="">Tots</option>
+                @for (u of userOptions(); track u.id) { <option [value]="u.id" [selected]="'' + u.id === fUser()">{{ u.label }}</option> }
+              </select>
+            </label>
+            @if (hasFilters()) { <button type="button" class="cf-clear" (click)="clearFilters()">Netejar</button> }
           </div>
 
           @if (campaignFormsError()) {
             <div class="error-alert">{{ campaignFormsError() }}</div>
           } @else if (loadingCampaignForms()) {
             <div class="loading">Carregant formularis...</div>
-          } @else if (campaignForms().length === 0) {
-            <div class="empty-state">No hi ha formularis registrats encara.</div>
+          } @else if (filteredForms().length === 0) {
+            <div class="empty-state">{{ campaignForms().length ? 'Cap formulari coincideix amb els filtres.' : 'No hi ha formularis registrats encara.' }}</div>
           } @else {
             <div class="cfs-list">
-              @for (row of campaignForms(); track row.id) {
+              @for (row of filteredForms(); track row.id) {
                 <article class="cfs-card" [class.is-end]="row.serviceMoment === 'END'">
                   <header class="cfs-head">
                     <div>

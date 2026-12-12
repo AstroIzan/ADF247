@@ -255,7 +255,8 @@ public sealed class IntervencionsController(Adf247DbContext database, CurrentAdf
 
         var userIds = vehicles.SelectMany(vehicle => (vehicle.VolunteerUserIds ?? []).Concat(vehicle.ConductorUserId.HasValue ? [vehicle.ConductorUserId.Value] : [])).Distinct().ToList();
         var carnets = await database.Users.AsNoTracking().Where(user => userIds.Contains(user.Id)).Select(user => new { user.Id, user.NCarnet, user.Name, user.LastName, user.NIndicatiu }).ToListAsync();
-        var grocCarnets = (await database.Roles.AsNoTracking().Where(role => role.IsGroc).Select(role => role.NCarnet).ToListAsync()).ToHashSet();
+        var roleList = await database.Roles.AsNoTracking().ToListAsync();
+        var grocCarnets = roleList.Where(role => role.IsGroc).Select(role => role.NCarnet).ToHashSet();
         var grocIds = carnets.Where(item => grocCarnets.Contains(item.NCarnet)).Select(item => item.Id).ToHashSet();
 
         return vehicles.Select(vehicle =>
@@ -263,10 +264,12 @@ public sealed class IntervencionsController(Adf247DbContext database, CurrentAdf
             var members = (vehicle.VolunteerUserIds ?? []).Concat(vehicle.ConductorUserId.HasValue ? [vehicle.ConductorUserId.Value] : []).Distinct().ToList();
             var grocs = members.Count(grocIds.Contains);
             var volunteers = members.Select(id => carnets.FirstOrDefault(item => item.Id == id)).Where(item => item is not null)
-                .Select(item => new { id = item!.Id, nCarnet = item.NCarnet, name = $"{item.Name} {item.LastName}".Trim(), nIndicatiu = item.NIndicatiu, isGroc = grocIds.Contains(item.Id) }).ToList();
+                .Select(item => new { id = item!.Id, nCarnet = item.NCarnet, name = $"{item.Name} {item.LastName}".Trim(), nIndicatiu = item.NIndicatiu, isGroc = grocIds.Contains(item.Id), roles = RolesOf(roleList.FirstOrDefault(role => role.NCarnet == item.NCarnet)) }).ToList();
             return (object)new { vehicleName = vehicle.VehicleName, grocs, verds = members.Count - grocs, volunteers };
         }).ToArray();
     }
+
+    private static object RolesOf(Role? role) => new { isAdmin = role?.IsAdmin ?? false, isDeveloper = role?.IsDeveloper ?? false, isCapOperatiu = role?.IsCapOperatiu ?? false, isCapColla = role?.IsCapColla ?? false, isSecretariat = role?.IsSecretariat ?? false, isGroc = role?.IsGroc ?? false };
 
     private static List<string> ReadMunicipalities(string? json)
     {
@@ -315,6 +318,7 @@ public sealed class IntervencionsController(Adf247DbContext database, CurrentAdf
         entity.Sector = Clean(request.Sector);
         entity.Comarca = Clean(request.Comarca);
         entity.OwnVehiclesJson = JsonSerializer.Serialize(request.OwnVehicles ?? [], Json);
+        entity.VolunteerUserIdsJson = JsonSerializer.Serialize((request.VolunteerUserIds ?? []).Distinct().ToList(), Json);
         entity.FirstInterventionVehicle = request.OwnVehicles is not null && !string.IsNullOrWhiteSpace(request.FirstInterventionVehicle) && request.OwnVehicles.Contains(request.FirstInterventionVehicle) ? request.FirstInterventionVehicle.Trim() : null;
         entity.Observacions = string.IsNullOrWhiteSpace(request.Observacions) ? null : request.Observacions.Trim()[..Math.Min(request.Observacions.Trim().Length, 2000)];
         entity.OtherAdfsAttended = request.OtherAdfsAttended;
@@ -365,6 +369,7 @@ public sealed class IntervencionsController(Adf247DbContext database, CurrentAdf
         sector = item.Sector,
         comarca = item.Comarca,
         ownVehicles = Parse<List<string>>(item.OwnVehiclesJson) ?? [],
+        volunteerUserIds = Parse<List<int>>(item.VolunteerUserIdsJson) ?? [],
         firstInterventionVehicle = item.FirstInterventionVehicle,
         observacions = item.Observacions,
         otherAdfsAttended = item.OtherAdfsAttended,
@@ -427,4 +432,5 @@ public sealed record IntervencioRequest(
     decimal? Surface,
     int? TypeIncendiId,
     string? FirstInterventionVehicle = null,
-    string? Observacions = null);
+    string? Observacions = null,
+    List<int>? VolunteerUserIds = null);

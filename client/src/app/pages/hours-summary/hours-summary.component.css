@@ -354,3 +354,14 @@
 .iv-resp{margin:0 0 12px;color:#6b7686;font-size:12px}
 
 .hours-summary-page .tabs-navigation{margin-top:18px}
+
+.iv-filters { margin-bottom: 14px; }
+.iv-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.iv-filter-grid label { display: grid; gap: 4px; min-width: 0; color: #657286; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.iv-filter-grid input, .iv-filter-grid select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; height: 38px; padding: 0 10px; border: 1px solid #cfd6df; border-radius: 9px; background: #fff; color: #202020; font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.iv-clear { margin-top: 10px; border: 1px solid #f0b000; border-radius: 9px; background: #fff7dd; color: #1c1b18; font: inherit; font-weight: 700; padding: 7px 12px; cursor: pointer; }
+.iv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font-size: 12px; color: #4b5563; }
+.iv-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.iv-dot-own { background: #f0b000; border: 2px solid #cf8f00; }
+.iv-dot-bomb { background: #ef4444; border: 2px solid #b42318; margin-left: 8px; }
+.iv-box .vol-toggle { margin-top: 8px; }

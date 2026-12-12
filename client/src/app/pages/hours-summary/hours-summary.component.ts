@@ -1,9 +1,10 @@
-import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { DataService, Intervencio, TypeIncendi, UserHoursDetail, UserHoursSummaryRow } from '../../services/data.service';
+import { DataService, Intervencio, TypeIncendi, User, UserHoursDetail, UserHoursSummaryRow } from '../../services/data.service';
+import { volunteerRoleChips } from '../../modules/shared/role-chips';
 import { CampaignFormsComponent } from '../../modules/campaign-forms/campaign-forms.component';
 import { IntervencionsModalComponent } from '../../modules/intervencions/intervencions-modal.component';
 
@@ -25,7 +26,56 @@ export class HoursSummaryComponent implements OnInit, OnDestroy {
   intervencionsError = signal('');
   intervencioTypes = signal<TypeIncendi[]>([]);
   viewIntervencio = signal<Intervencio | null>(null);
+  volunteersOpen = signal(false);
+  users = signal<User[]>([]);
+  fDateFrom = signal('');
+  fDateTo = signal('');
+  fMunicipality = signal('');
+  fType = signal('');
+  fUser = signal('');
+
+  municipalities = computed(() => [...new Set(this.intervencions().map((i) => i.municipality).filter((m): m is string => !!m))].sort((a, b) => a.localeCompare(b)));
+  userOptions = computed(() => {
+    const ids = new Set<number>();
+    for (const i of this.intervencions()) {
+      if (i.responsableUserId) ids.add(i.responsableUserId);
+      for (const id of i.volunteerUserIds ?? []) ids.add(id);
+    }
+    return this.users().filter((u) => ids.has(u.id)).map((u) => ({ id: u.id, label: `${u.name} ${u.lastName ?? ''}`.trim() }));
+  });
+  filtered = computed(() => {
+    const from = this.fDateFrom(), to = this.fDateTo(), town = this.fMunicipality(), type = this.fType(), user = Number(this.fUser()) || 0;
+    return this.intervencions().filter((i) =>
+      (!from || i.date >= from) && (!to || i.date <= to) && (!town || i.municipality === town) &&
+      (!type || String(i.typeIncendiId ?? '') === type) &&
+      (!user || i.responsableUserId === user || (i.volunteerUserIds ?? []).includes(user)));
+  });
+  hasFilters = computed(() => !!(this.fDateFrom() || this.fDateTo() || this.fMunicipality() || this.fType() || this.fUser()));
+
+  clearFilters() {
+    this.fDateFrom.set(''); this.fDateTo.set(''); this.fMunicipality.set(''); this.fType.set(''); this.fUser.set('');
+  }
+
+  openIntervencio(item: Intervencio) {
+    this.volunteersOpen.set(false);
+    this.viewIntervencio.set(item);
+  }
+
+  ownVolunteers(item: Intervencio) {
+    const ids = new Set(item.volunteerUserIds ?? []);
+    return this.users().filter((u) => ids.has(u.id)).map((u) => ({
+      id: u.id,
+      name: `${u.name} ${u.lastName ?? ''}`.trim(),
+      nIndicatiu: u.nIndicatiu,
+      chips: volunteerRoleChips(u.roles),
+    }));
+  }
   editIntervencio = signal<Intervencio | null>(null);
+
+  constructor_effect = effect(() => {
+    this.filtered();
+    setTimeout(() => this.renderMarkers(true));
+  });
 
   loadIntervencions() {
     this.intervencionsLoading.set(true);
@@ -37,6 +87,7 @@ export class HoursSummaryComponent implements OnInit, OnDestroy {
         this.intervencionsError.set(error.error?.message || 'No s’han pogut carregar les intervencions.');
       },
     });
+    this.dataService.getUsers().subscribe({ next: (users) => this.users.set(users), error: () => undefined });
     this.dataService.getIntervencionsContext({}).subscribe({
       next: (ctx) => { this.intervencioTypes.set(ctx.types); this.renderMarkers(); },
       error: () => undefined,
@@ -83,7 +134,7 @@ export class HoursSummaryComponent implements OnInit, OnDestroy {
     setTimeout(() => { this.map?.invalidateSize(); this.renderMarkers(true); }, 100);
   }
 
-  mappedCount = computed(() => this.intervencions().filter((i) => i.latitude != null && i.longitude != null).length);
+  mappedCount = computed(() => this.filtered().filter((i) => i.latitude != null && i.longitude != null).length);
 
   private escapeHtml(value: string) {
     return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
@@ -93,7 +144,7 @@ export class HoursSummaryComponent implements OnInit, OnDestroy {
     if (!this.map || !this.markerLayer) return;
     this.markerLayer.clearLayers();
     const points: L.LatLngTuple[] = [];
-    for (const item of this.intervencions()) {
+    for (const item of this.filtered()) {
       if (item.latitude == null || item.longitude == null) continue;
       const point: L.LatLngTuple = [item.latitude, item.longitude];
       points.push(point);
@@ -103,19 +154,21 @@ export class HoursSummaryComponent implements OnInit, OnDestroy {
       const popup = document.createElement('div');
       popup.className = 'iv-pop';
       popup.innerHTML =
-        `<strong>${this.escapeHtml(item.municipality || 'Sense ubicació')}</strong>` +
-        `<span>${this.escapeHtml(this.intervencioType(item))}</span>` +
-        `<span>${this.escapeHtml(day)} · ${this.escapeHtml(time)}</span>`;
+        `<span><b>Tipus:</b> ${this.escapeHtml(this.intervencioType(item))}</span>` +
+        `<span><b>Data:</b> ${this.escapeHtml(day)} · ${this.escapeHtml(time)}</span>` +
+        `<span><b>Ubicació:</b> ${this.escapeHtml(item.municipality || 'Sense ubicació')}</span>`;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'iv-pop-btn';
       button.textContent = 'Més info';
       button.addEventListener('click', () => {
         this.map?.closePopup();
-        this.zone.run(() => this.viewIntervencio.set(item));
+        this.zone.run(() => this.openIntervencio(item));
       });
       popup.appendChild(button);
-      L.circleMarker(point, { radius: 10, color: '#b42318', fillColor: '#ef4444', fillOpacity: 0.85, weight: 2 })
+      L.circleMarker(point, this.hasBomberFirst(item)
+        ? { radius: 10, color: '#b42318', fillColor: '#ef4444', fillOpacity: 0.9, weight: 2 }
+        : { radius: 10, color: '#cf8f00', fillColor: '#f0b000', fillOpacity: 0.95, weight: 2 })
         .bindPopup(popup, { minWidth: 160 })
         .addTo(this.markerLayer);
     }

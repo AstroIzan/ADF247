@@ -857,6 +857,7 @@ export interface IntervencioPayload {
   ownVehicles: string[];
   firstInterventionVehicle?: string | null;
   observacions?: string | null;
+  volunteerUserIds?: number[];
   otherAdfsAttended: boolean;
   otherAdfs: OtherAdfEntry[];
   otherAdfsGrocs: number;
@@ -899,5 +900,5 @@ export interface IntervencioContext {
   vehicleCatalog: string[];
   matched: IntervencioConvoCandidate | null;
   candidates: IntervencioConvoCandidate[];
-  convocatoriaVehicles: { vehicleName: string; grocs: number; verds: number; volunteers: { id: number; nCarnet: string; name: string; nIndicatiu: string | null; isGroc: boolean }[] }[];
+  convocatoriaVehicles: { vehicleName: string; grocs: number; verds: number; volunteers: { id: number; nCarnet: string; name: string; nIndicatiu: string | null; isGroc: boolean; roles?: User['roles'] }[] }[];
 }

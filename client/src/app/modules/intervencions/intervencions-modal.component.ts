@@ -5,6 +5,7 @@ import * as L from 'leaflet';
 import {
   BomberEntry, Convocatoria, DataService, Intervencio, IntervencioContext, IntervencioPayload, OtherAdfEntry, TypeIncendi,
 } from '../../services/data.service';
+import { volunteerRoleChips } from '../shared/role-chips';
 import { Time24Component, Datetime24Component } from '../shared/time-fields.component';
 
 const DEFAULT_CENTER: L.LatLngTuple = [41.7, 1.8];
@@ -39,6 +40,7 @@ export class IntervencionsModalComponent implements OnInit, OnDestroy {
   form = signal<IntervencioPayload>(this.emptyForm());
   manualResponsable = signal(false);
   excludedVolunteers = signal<Set<number>>(new Set());
+  volOpen = signal(false);
   geocoding = signal(false);
   levelHint = signal('');
   suggestion = signal('');
@@ -137,6 +139,12 @@ export class IntervencionsModalComponent implements OnInit, OnDestroy {
         this.context.set(ctx);
         this.types.set(ctx.types);
         this.centerMap();
+        const saved = this.editing()?.volunteerUserIds;
+        if (!applyDefaults && saved?.length) {
+          const keep = new Set(saved);
+          this.excludedVolunteers.set(new Set(this.vehicleVolunteers().filter(v => !keep.has(v.id)).map(v => v.id)));
+          this.applyOwnVehicleTotals();
+        }
         if (applyDefaults) {
           this.applyResponsableSuggestion(ctx);
           this.applyOwnVehicleTotals();
@@ -209,6 +217,8 @@ export class IntervencionsModalComponent implements OnInit, OnDestroy {
     }
     return [...seen.values()];
   }
+
+  roleChips(v: { isGroc: boolean; roles?: any }) { return volunteerRoleChips(v.roles, v.isGroc); }
 
   toggleVolunteer(id: number, checked: boolean): void {
     this.excludedVolunteers.update(set => {
@@ -289,8 +299,13 @@ export class IntervencionsModalComponent implements OnInit, OnDestroy {
     if (!f.date) { this.error.set('La data és obligatòria.'); return; }
     this.saving.set(true);
     this.error.set('');
+    const bombers = f.bombers.filter(b => b.vehicle?.trim());
+    const volunteerUserIds = this.vehicleVolunteers().filter(v => !this.excludedVolunteers().has(v.id)).map(v => v.id);
     const payload: IntervencioPayload = {
       ...f,
+      bombers,
+      bombersAttended: bombers.length > 0,
+      volunteerUserIds,
       ownGrocs: f.ownGrocs,
       ownVerds: f.ownVerds,
       customGrocs: 0,

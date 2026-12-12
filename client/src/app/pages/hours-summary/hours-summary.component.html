@@ -103,6 +103,31 @@
     <app-campaign-forms></app-campaign-forms>
   }
   @if (activeTab() === 'intervencions') {
+  <section class="hours-table-card iv-filters">
+    <div class="iv-filter-grid">
+      <label>Des de<input type="date" [value]="fDateFrom()" (change)="fDateFrom.set($any($event.target).value)" /></label>
+      <label>Fins a<input type="date" [value]="fDateTo()" (change)="fDateTo.set($any($event.target).value)" /></label>
+      <label>Població
+        <select [value]="fMunicipality()" (change)="fMunicipality.set($any($event.target).value)">
+          <option value="">Totes</option>
+          @for (m of municipalities(); track m) { <option [value]="m" [selected]="m === fMunicipality()">{{ m }}</option> }
+        </select>
+      </label>
+      <label>Tipus d'incendi
+        <select [value]="fType()" (change)="fType.set($any($event.target).value)">
+          <option value="">Tots</option>
+          @for (t of intervencioTypes(); track t.id) { <option [value]="t.id" [selected]="'' + t.id === fType()">{{ t.name }}</option> }
+        </select>
+      </label>
+      <label>Usuari
+        <select [value]="fUser()" (change)="fUser.set($any($event.target).value)">
+          <option value="">Tots</option>
+          @for (u of userOptions(); track u.id) { <option [value]="u.id" [selected]="'' + u.id === fUser()">{{ u.label }}</option> }
+        </select>
+      </label>
+    </div>
+    @if (hasFilters()) { <button type="button" class="iv-clear" (click)="clearFilters()">Netejar filtres</button> }
+  </section>
   @if (intervencions().length > 0) {
     <section class="hours-table-card iv-map-card">
       <div class="hours-table-head">
@@ -113,8 +138,9 @@
         <span>{{ mappedCount() }} al mapa</span>
       </div>
       <div #ivMap class="iv-map"></div>
-      @if (mappedCount() < intervencions().length) {
-        <p class="iv-map-note">{{ intervencions().length - mappedCount() }} intervencions sense ubicació no surten al mapa.</p>
+      <p class="iv-legend"><span class="iv-dot iv-dot-own"></span> Primera intervenció nostra <span class="iv-dot iv-dot-bomb"></span> Primera intervenció Bombers</p>
+      @if (mappedCount() < filtered().length) {
+        <p class="iv-map-note">{{ filtered().length - mappedCount() }} intervencions sense ubicació no surten al mapa.</p>
       }
     </section>
   }
@@ -124,13 +150,13 @@
         <p class="table-kicker">Campanya</p>
         <h2>Intervencions</h2>
       </div>
-      <span>{{ intervencions().length }} registres</span>
+      <span>{{ filtered().length }} registres</span>
     </div>
     @if (intervencionsError()) {
       <div class="error-alert">{{ intervencionsError() }}</div>
     } @else if (intervencionsLoading()) {
       <div class="loading">Carregant intervencions...</div>
-    } @else if (intervencions().length === 0) {
+    } @else if (filtered().length === 0) {
       <div class="empty-state">No hi ha intervencions registrades.</div>
     } @else {
       <div class="table-scroll">
@@ -148,7 +174,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of intervencions(); track item.id) {
+            @for (item of filtered(); track item.id) {
               <tr>
                 <td>{{ item.date | date:'dd/MM/yyyy' }}</td>
                 <td>{{ item.startTime || item.noticeTime || '--:--' }}@if (item.endTime) { – {{ item.endTime }} }</td>
@@ -158,7 +184,7 @@
                 <td>{{ item.totalGrocs }}</td>
                 <td>{{ item.totalVerds }}</td>
                 <td class="hours-eye-col hours-actions">
-                  <button type="button" class="eye-btn" title="Veure detall" (click)="viewIntervencio.set(item)">
+                  <button type="button" class="eye-btn" title="Veure detall" (click)="openIntervencio(item)">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                   </button>
                   <button type="button" class="eye-btn" title="Editar" (click)="editIntervencio.set(item)">
@@ -210,6 +236,21 @@
               <div><small>Verds</small><strong>{{ iv.totalVerds }}</strong></div>
             </div>
             <p class="iv-sub">Propis {{ iv.ownGrocs }}/{{ iv.ownVerds }} · Altres ADF {{ iv.otherAdfsGrocs }}/{{ iv.otherAdfsVerds }}</p>
+            <button type="button" class="vol-toggle" (click)="volunteersOpen.set(!volunteersOpen())">
+              <span>Voluntaris de la nostra ADF</span><span>{{ volunteersOpen() ? '▲' : '▼' }}</span>
+            </button>
+            @if (volunteersOpen()) {
+              @if (ownVolunteers(iv).length) {
+                <ul class="vol-list">
+                  @for (v of ownVolunteers(iv); track v.id) {
+                    <li><span class="vol-name">{{ v.name }}@if (v.nIndicatiu) { · {{ v.nIndicatiu }} }</span>
+                      @for (c of v.chips; track c.label) { <span [class]="'rchip ' + c.cls">{{ c.label }}</span> }</li>
+                  }
+                </ul>
+              } @else {
+                <p class="iv-sub">No hi ha el detall dels voluntaris d'aquesta intervenció.</p>
+              }
+            }
           </section>
           <section class="iv-box iv-wide">
             <h4>Vehicles</h4>
@@ -233,12 +274,10 @@
             </ul>
           </section>
         </div>
-        @if (iv.observacions) {
-          <section class="iv-box iv-obs">
-            <h4>Observacions</h4>
-            <p class="iv-main iv-obs-text">{{ iv.observacions }}</p>
-          </section>
-        }
+        <section class="iv-box iv-obs">
+          <h4>Observacions</h4>
+          <p class="iv-main iv-obs-text">{{ iv.observacions || 'Sense observacions' }}</p>
+        </section>
         <p class="iv-resp">Responsable: {{ iv.responsableDisplay || '—' }}</p>        <div class="iv-detail-actions">
           <button type="button" class="btn btn-secondary" (click)="editIntervencio.set(iv); viewIntervencio.set(null)">Editar</button>
         </div>

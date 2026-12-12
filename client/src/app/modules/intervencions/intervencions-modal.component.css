@@ -64,3 +64,11 @@
 @media (max-width: 640px) {
   .iv-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.iv-veh-list { display: grid; gap: 6px; }
+.iv-veh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+.iv-veh.on { border-color: #f0b000; background: #fffaf0; }
+.iv-veh-main { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+.iv-veh-main input, .iv-veh-first input { width: 18px; height: 18px; flex: none; }
+.iv-veh-first { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #e5d9a8; border-radius: 999px; font-size: .82rem; cursor: pointer; background: #fff; }
+.iv-veh-first.on { border-color: #f0b000; background: #f0b000; color: #1c1b18; font-weight: 700; }
