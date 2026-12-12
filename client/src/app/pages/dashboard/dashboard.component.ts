@@ -167,6 +167,7 @@ export class DashboardComponent implements OnInit {
   }
 
   removeVehicle(indicatiu: string) {
+    if (!confirm(`Vols eliminar el vehicle ${indicatiu}?`)) return;
     this.saveVehicles((this.vehicleConfig()?.vehicleCatalog ?? []).filter((item) => item.indicatiu !== indicatiu));
   }
 

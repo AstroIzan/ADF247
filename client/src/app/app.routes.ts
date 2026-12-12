@@ -1,18 +1,11 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { HomeComponent } from './pages/home/home.component';
-import { AvailabilityComponent } from './pages/availability/availability.component';
-import { PlaAlfaComponent } from './pages/pla-alfa/pla-alfa.component';
-import { HoursSummaryComponent } from './pages/hours-summary/hours-summary.component';
-import { SystemConfigurationComponent } from './pages/system-configuration/system-configuration.component';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 import { managerGuard } from './guards/manager.guard';
 import { developerGuard } from './guards/developer.guard';
 import { globalGuard } from './guards/global.guard';
-import { AdfGlobalComponent } from './pages/adf-global/adf-global.component';
-import { DevComponent } from './pages/dev/dev.component';
 
 export const routes: Routes = [
   {
@@ -31,37 +24,37 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    component: DashboardComponent,
+    loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
     canActivate: [authGuard, managerGuard]
   },
   {
     path: 'availability',
-    component: AvailabilityComponent,
+    loadComponent: () => import('./pages/availability/availability.component').then((m) => m.AvailabilityComponent),
     canActivate: [authGuard]
   },
   {
     path: 'pla-alfa',
-    component: PlaAlfaComponent,
+    loadComponent: () => import('./pages/pla-alfa/pla-alfa.component').then((m) => m.PlaAlfaComponent),
     canActivate: [authGuard]
   },
   {
     path: 'hours-summary',
-    component: HoursSummaryComponent,
+    loadComponent: () => import('./pages/hours-summary/hours-summary.component').then((m) => m.HoursSummaryComponent),
     canActivate: [authGuard, managerGuard]
   },
   {
     path: 'system',
-    component: SystemConfigurationComponent,
+    loadComponent: () => import('./pages/system-configuration/system-configuration.component').then((m) => m.SystemConfigurationComponent),
     canActivate: [authGuard, adminGuard]
   },
   {
     path: 'secretariat',
-    component: AdfGlobalComponent,
+    loadComponent: () => import('./pages/adf-global/adf-global.component').then((m) => m.AdfGlobalComponent),
     canActivate: [authGuard, globalGuard]
   },
   {
     path: 'dev',
-    component: DevComponent,
+    loadComponent: () => import('./pages/dev/dev.component').then((m) => m.DevComponent),
     canActivate: [authGuard, developerGuard]
   },
   {
