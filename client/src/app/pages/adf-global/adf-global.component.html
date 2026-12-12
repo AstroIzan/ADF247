@@ -166,6 +166,7 @@
                     <label class="adf-check"><input type="checkbox" [(ngModel)]="userForm.isCapOperatiu" /> Cap Operatiu</label>
                     <label class="adf-check"><input type="checkbox" [(ngModel)]="userForm.isAdmin" /> Admin</label>
                     <label class="adf-check"><input type="checkbox" [(ngModel)]="userForm.isSecretariat" /> Secretariat</label>
+    <label class="adf-check"><input type="checkbox" [(ngModel)]="userForm.isManteniment" /> Manteniment</label>
                   </div>
                 </div>
                 <div class="adf-form-actions">
@@ -186,6 +187,7 @@
                         @if (user.isAdmin) { <span class="role-badge dark">Admin</span> }
                         @if (user.isDeveloper) { <span class="role-badge dark">Dev</span> }
                         @if (user.isSecretariat) { <span class="role-badge cyan">Secretariat</span> }
+ @if (user.isManteniment) { <span class="role-badge man">Manteniment</span> }
                         @if (user.isCapOperatiu) { <span class="role-badge op">Cap Operatiu</span> }
                         @if (user.isCapColla) { <span class="role-badge colla">Cap de Colla</span> }
                         @if (user.isGroc) { <span class="role-badge groc">Groc</span> } @else { <span class="role-badge verd">Verd</span> }

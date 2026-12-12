@@ -832,6 +832,7 @@ body .seg-control .seg-btn { flex: 1 1 0; min-width: 0; white-space: normal; lin
 body app-users .role-chip, body app-adf-global .role-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px; border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; white-space: nowrap; }
 body app-users .role-chip.rc-dark, body app-adf-global .role-badge.dark { background: #fff; border-color: #374151; color: #374151; }
 body app-users .role-chip.rc-sec, body app-adf-global .role-badge.cyan { background: #dcecfa; border-color: #006ecc; color: #004f91; }
+body app-users .role-chip.rc-man, body app-adf-global .role-badge.man { background: #d9f2ee; border-color: #0f766e; color: #0b5c56; }
 body app-users .role-chip.rc-op, body app-adf-global .role-badge.op { background: #dbe5f7; border-color: #003485; color: #003485; }
 body app-users .role-chip.rc-colla, body app-adf-global .role-badge.colla { background: #f8dde2; border-color: #a30824; color: #a30824; }
 body app-users .role-chip.rc-groc, body app-adf-global .role-badge.groc { background: #fff2c9; border-color: #e5a500; color: #7a5605; }
@@ -901,6 +902,7 @@ body .slot-remove { background: #fff; color: #a30824; border: 1px solid #e6b8c0;
 
 /* Chips de rol reutilitzables */
 .rchip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 6px; border: 1px solid transparent; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; white-space: nowrap; }
+.rchip.rc-man { background: #d9f2ee; border-color: #0f766e; color: #0b5c56; }
 .rchip.rc-sec { background: #dcecfa; border-color: #006ecc; color: #004f91; }
 .rchip.rc-op { background: #dbe5f7; border-color: #003485; color: #003485; }
 .rchip.rc-colla { background: #f8dde2; border-color: #a30824; color: #a30824; }

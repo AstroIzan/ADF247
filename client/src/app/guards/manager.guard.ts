@@ -11,7 +11,7 @@ export const managerGuard: CanActivateFn = (_route, state) => {
     return false;
   }
 
-  if (!authService.isManager()) {
+  if (!authService.isManager() && !authService.isManteniment()) {
     router.navigate(['/home']);
     return false;
   }

@@ -174,7 +174,7 @@ public sealed class VehicleMaintenanceController(Adf247DbContext database) : Con
         var carnet = User.FindFirst("nCarnet")?.Value;
         if (string.IsNullOrWhiteSpace(carnet)) return null;
         var allowed = await database.Roles.AnyAsync(r => r.NCarnet == carnet
-            && (r.IsAdmin || r.IsDeveloper || r.IsCapOperatiu || r.IsCapColla), ct);
+            && (r.IsAdmin || r.IsDeveloper || r.IsCapOperatiu || r.IsCapColla || r.IsManteniment), ct);
         return allowed ? carnet : null;
     }
 }

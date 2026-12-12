@@ -26,6 +26,7 @@ export interface LoginResponse {
       isGroc?: boolean;
       isDeveloper?: boolean;
       isSecretariat?: boolean;
+      isManteniment?: boolean;
     } | Array<{
       id: number;
       nCarnet: string;
@@ -35,6 +36,7 @@ export interface LoginResponse {
       isGroc: boolean;
       isDeveloper: boolean;
       isSecretariat?: boolean;
+      isManteniment?: boolean;
     }>;
   };
 }
@@ -53,6 +55,7 @@ export interface CurrentUser {
     isGroc?: boolean;
     isDeveloper?: boolean;
     isSecretariat?: boolean;
+      isManteniment?: boolean;
   } | Array<{
     isCapOperatiu?: boolean;
     isCapColla?: boolean;
@@ -60,6 +63,7 @@ export interface CurrentUser {
     isGroc?: boolean;
     isDeveloper?: boolean;
     isSecretariat?: boolean;
+      isManteniment?: boolean;
   }>;
 }
 
@@ -226,11 +230,15 @@ export class AuthService {
     return this.hasRole('isCapOperatiu');
   }
 
+  isManteniment(): boolean {
+    return this.hasRole('isManteniment');
+  }
+
   isManager(): boolean {
     return this.isAdmin() || this.hasRole('isCapOperatiu') || this.hasRole('isCapColla');
   }
 
-  private hasRole(flag: 'isDeveloper' | 'isCapOperatiu' | 'isCapColla' | 'isSecretariat'): boolean {
+  private hasRole(flag: 'isDeveloper' | 'isCapOperatiu' | 'isCapColla' | 'isSecretariat' | 'isManteniment'): boolean {
     const roles = this.getCurrentUser()?.roles;
     return Array.isArray(roles)
       ? roles.some((role) => Boolean(role[flag]))

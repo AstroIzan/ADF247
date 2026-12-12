@@ -6,11 +6,12 @@
         <h1>Panell operatiu</h1>
         <p>Gestiona usuaris, convocatòries i disponibilitat des d’un únic espai.</p>
       </div>
-      <button class="btn btn-secondary" type="button" (click)="loadAllData()">
+      <button class="btn btn-secondary" type="button" (click)="onlyMaintenance() ? openVehiclesTab() : loadAllData()">
         Actualitzar dades
       </button>
     </section>
 
+    @if (!onlyMaintenance()) {
     <section class="quick-stats" [class.quick-stats-admin]="isAdmin()">
       <article class="stat-card stat-users">
         <span class="stat-label">Usuaris</span>
@@ -29,8 +30,10 @@
       </article>
 
     </section>
+    }
 
     <nav class="tabs-navigation" aria-label="Mòduls de gestió">
+      @if (!onlyMaintenance()) {
       <button 
         (click)="activeTab.set('users')"
         [class.active]="activeTab() === 'users'"
@@ -59,6 +62,7 @@
       >
         Disponibilitat
       </button>
+      }
 
       @if (canMaintain()) {
         <button

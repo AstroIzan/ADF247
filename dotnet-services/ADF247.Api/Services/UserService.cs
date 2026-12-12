@@ -159,7 +159,7 @@ public sealed class UserService(Adf247DbContext database)
             {
                 var values = ParseCsvLine(lines[row], delimiter);
                 string? Value(string field) => indexes.TryGetValue(field, out var index) && index < values.Count ? values[index] : null;
-                await CreateAsync(new CreateUserRequest(Value("nCarnet"), Value("name"), Value("password"), Value("lastName"), Value("nIndicatiu"), Value("phone"), ParseBoolean(Value("isActive")), new UserRolesRequest(ParseBoolean(Value("isAdmin")), ParseBoolean(Value("isGroc")), ParseBoolean(Value("isCapColla")), ParseBoolean(Value("isCapOperatiu")), ParseBoolean(Value("isDeveloper")), ParseBoolean(Value("isSecretariat"))), int.TryParse(Value("adfId"), out var adfId) ? adfId : null), canAssignAdf);
+                await CreateAsync(new CreateUserRequest(Value("nCarnet"), Value("name"), Value("password"), Value("lastName"), Value("nIndicatiu"), Value("phone"), ParseBoolean(Value("isActive")), new UserRolesRequest(ParseBoolean(Value("isAdmin")), ParseBoolean(Value("isGroc")), ParseBoolean(Value("isCapColla")), ParseBoolean(Value("isCapOperatiu")), ParseBoolean(Value("isDeveloper")), ParseBoolean(Value("isSecretariat")), ParseBoolean(Value("isManteniment"))), int.TryParse(Value("adfId"), out var adfId) ? adfId : null), canAssignAdf);
                 inserted++;
             }
             catch (Exception error) when (error is ArgumentException or InvalidOperationException) { rejected.Add(new { row = row + 1, message = error.Message }); }
@@ -184,7 +184,8 @@ public sealed class UserService(Adf247DbContext database)
                 role?.IsCapColla ?? false,
                 role?.IsCapOperatiu ?? false,
                 role?.IsDeveloper ?? false,
-                role?.IsSecretariat ?? false),
+                role?.IsSecretariat ?? false,
+                role?.IsManteniment ?? false),
             user.CreatedAt,
             user.UpdatedAt,
             user.AdfId);
@@ -205,6 +206,7 @@ public sealed class UserService(Adf247DbContext database)
         if (request.IsCapOperatiu.HasValue) role.IsCapOperatiu = request.IsCapOperatiu.Value;
         if (request.IsDeveloper.HasValue) role.IsDeveloper = request.IsDeveloper.Value;
         if (request.IsSecretariat.HasValue) role.IsSecretariat = request.IsSecretariat.Value;
+        if (request.IsManteniment.HasValue) role.IsManteniment = request.IsManteniment.Value;
     }
 
     private static string RequireText(string value, string fieldName) =>

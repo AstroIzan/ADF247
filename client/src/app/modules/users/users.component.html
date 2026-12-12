@@ -397,6 +397,15 @@
                   Secretariat
                 </label>
               }
+              <label class="checkbox-label">
+                <input
+                  type="checkbox"
+                  [checked]="formData().roles?.isManteniment"
+                  (change)="updateRoleField('isManteniment', $any($event.target).checked)"
+                  [disabled]="formSubmitting()"
+                />
+                Manteniment
+              </label>
             </div>
           </div>
         </div>

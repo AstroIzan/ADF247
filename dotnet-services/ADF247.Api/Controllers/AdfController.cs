@@ -170,6 +170,7 @@ public sealed class AdfController(Adf247DbContext database, CurrentAdf currentAd
                                isAdmin = role != null && role.IsAdmin,
                                isDeveloper = role != null && role.IsDeveloper,
                                isSecretariat = role != null && role.IsSecretariat,
+                               isManteniment = role != null && role.IsManteniment,
                                isCapOperatiu = role != null && role.IsCapOperatiu,
                                isCapColla = role != null && role.IsCapColla,
                                isGroc = role != null && role.IsGroc,

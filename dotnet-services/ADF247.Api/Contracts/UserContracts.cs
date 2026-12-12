@@ -6,7 +6,8 @@ public sealed record UserRolesRequest(
     bool? IsCapColla,
     bool? IsCapOperatiu,
     bool? IsDeveloper,
-    bool? IsSecretariat = null);
+    bool? IsSecretariat = null,
+    bool? IsManteniment = null);
 
 public sealed record CreateUserRequest(
     string? NCarnet,

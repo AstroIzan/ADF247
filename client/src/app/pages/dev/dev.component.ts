@@ -10,7 +10,7 @@ import {
 } from '../../services/data.service';
 
 type DevTab = 'runbooks' | 'registre' | 'execucions';
-type Runbook = 'all' | 'weekly-convos' | 'daily-notifications';
+type Runbook = 'all' | 'weekly-convos' | 'daily-notifications' | 'itv-expiry';
 
 @Component({
   selector: 'app-dev',
@@ -51,6 +51,11 @@ export class DevComponent implements OnInit {
       key: 'daily-notifications',
       name: 'Notificacions diàries',
       description: 'Envia els avisos de les convocatòries d’avui: respostes pendents i estat de sortida.',
+    },
+    {
+      key: 'itv-expiry',
+      name: 'Avís ITV prop de caducar',
+      description: 'Avisa els membres de Manteniment dels vehicles amb la ITV a menys d’un mes de caducar (cada dilluns a les 10:00).',
     },
     {
       key: 'all',

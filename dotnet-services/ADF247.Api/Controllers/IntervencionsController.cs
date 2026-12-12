@@ -269,7 +269,7 @@ public sealed class IntervencionsController(Adf247DbContext database, CurrentAdf
         }).ToArray();
     }
 
-    private static object RolesOf(Role? role) => new { isAdmin = role?.IsAdmin ?? false, isDeveloper = role?.IsDeveloper ?? false, isCapOperatiu = role?.IsCapOperatiu ?? false, isCapColla = role?.IsCapColla ?? false, isSecretariat = role?.IsSecretariat ?? false, isGroc = role?.IsGroc ?? false };
+    private static object RolesOf(Role? role) => new { isAdmin = role?.IsAdmin ?? false, isDeveloper = role?.IsDeveloper ?? false, isCapOperatiu = role?.IsCapOperatiu ?? false, isCapColla = role?.IsCapColla ?? false, isSecretariat = role?.IsSecretariat ?? false, isManteniment = role?.IsManteniment ?? false, isGroc = role?.IsGroc ?? false };
 
     private static List<string> ReadMunicipalities(string? json)
     {

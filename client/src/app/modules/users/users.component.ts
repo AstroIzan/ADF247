@@ -57,6 +57,7 @@ export class UsersComponent implements OnDestroy {
       isCapOperatiu: false,
       isDeveloper: false,
       isSecretariat: false,
+      isManteniment: false,
     }
   });
 
@@ -174,6 +175,7 @@ export class UsersComponent implements OnDestroy {
           isCapOperatiu: Boolean(user.roles?.isCapOperatiu),
           isDeveloper: Boolean(user.roles?.isDeveloper),
           isSecretariat: Boolean(user.roles?.isSecretariat),
+          isManteniment: Boolean(user.roles?.isManteniment),
         }
       });
     } else {
@@ -193,6 +195,7 @@ export class UsersComponent implements OnDestroy {
           isCapOperatiu: false,
           isDeveloper: false,
           isSecretariat: false,
+      isManteniment: false,
         }
       });
     }
@@ -221,7 +224,7 @@ export class UsersComponent implements OnDestroy {
 
   downloadCsvTemplate() {
     const template = [
-      'nCarnet,name,lastName,password,nIndicatiu,phone,isActive,isGroc,isCapColla,isCapOperatiu,isSecretariat,isAdmin,isDeveloper',
+      'nCarnet,name,lastName,password,nIndicatiu,phone,isActive,isGroc,isCapColla,isCapOperatiu,isSecretariat,isManteniment,isAdmin,isDeveloper',
       '247/GI/301,Joan,Perez Soler,301Password,BR-12,600000001,1,1,0,0,0,0,0',
       '247/302,Anna,Puig Roca,302Password,,600000002,1,0,0,0,0,0,0',
       '247/GI/303,Marc,Vila Mas,303Password,BR-01,,1,1,1,0,0,0,0',
@@ -415,6 +418,7 @@ export class UsersComponent implements OnDestroy {
       isCapOperatiu: false,
       isDeveloper: false,
       isSecretariat: false,
+      isManteniment: false,
       ...(data.roles || {}),
     } as any;
 
@@ -427,7 +431,7 @@ export class UsersComponent implements OnDestroy {
   }
 
   getRoleClass(label: string): string {
-    const map: Record<string, string> = { Admin: 'rc-dark', Dev: 'rc-dark', Secretariat: 'rc-sec', 'Cap Operatiu': 'rc-op', 'Cap Colla': 'rc-colla', Groc: 'rc-groc', Verd: 'rc-verd' };
+    const map: Record<string, string> = { Admin: 'rc-dark', Dev: 'rc-dark', Secretariat: 'rc-sec', Manteniment: 'rc-man', 'Cap Operatiu': 'rc-op', 'Cap Colla': 'rc-colla', Groc: 'rc-groc', Verd: 'rc-verd' };
     return map[label] ?? '';
   }
 
@@ -440,6 +444,7 @@ export class UsersComponent implements OnDestroy {
     if (user.roles?.isCapColla) labels.push('Cap Colla');
     if (user.roles?.isCapOperatiu) labels.push('Cap Operatiu');
     if (user.roles?.isSecretariat) labels.push('Secretariat');
+    if (user.roles?.isManteniment) labels.push('Manteniment');
     if (user.roles?.isDeveloper) labels.push('Dev');
 
     return labels;

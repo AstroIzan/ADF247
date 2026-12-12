@@ -21,6 +21,7 @@ export interface User {
     isGroc: boolean;
     isDeveloper: boolean;
     isSecretariat?: boolean;
+  isManteniment?: boolean;
   };
 }
 
@@ -78,6 +79,7 @@ export interface AdfUser {
   isAdmin: boolean;
   isDeveloper: boolean;
   isSecretariat: boolean;
+  isManteniment?: boolean;
   isCapOperatiu: boolean;
   isCapColla: boolean;
   isGroc: boolean;
@@ -549,7 +551,7 @@ export class DataService {
     return this.http.put<PlaAlfaSimulation>('/system-configuration/developer/pla-alfa-simulation', payload);
   }
 
-  runAllBatchJobs(runbook: 'all' | 'weekly-convos' | 'daily-notifications' = 'all'): Observable<{ id: number; requestedAt: string }> {
+  runAllBatchJobs(runbook: 'all' | 'weekly-convos' | 'daily-notifications' | 'itv-expiry' = 'all'): Observable<{ id: number; requestedAt: string }> {
     return this.http.post<{ id: number; requestedAt: string }>('/system-configuration/developer/run-all-batch', { runbook });
   }
 

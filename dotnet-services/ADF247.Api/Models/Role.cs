@@ -10,5 +10,6 @@ public sealed class Role
     public bool IsGroc { get; set; }
     public bool IsDeveloper { get; set; }
     public bool IsSecretariat { get; set; }
+    public bool IsManteniment { get; set; }
     public User? User { get; set; }
 }

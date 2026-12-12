@@ -9,7 +9,8 @@ public sealed record RoleResponse(
     bool IsCapColla,
     bool IsCapOperatiu,
     bool IsDeveloper,
-    bool IsSecretariat = false);
+    bool IsSecretariat = false,
+    bool IsManteniment = false);
 
 public sealed record UserResponse(
     int Id,

@@ -96,6 +96,7 @@ export class DashboardComponent implements OnInit {
   }
 
   canMaintain = signal(false);
+  onlyMaintenance = signal(false);
   maintenanceVehicles = signal<VehicleMaintenanceItem[]>([]);
   maintenanceOpen = signal<number | null>(null);
 
@@ -218,7 +219,9 @@ export class DashboardComponent implements OnInit {
 
     this.isAdmin.set(this.authService.isManager());
     this.isRealAdmin.set(this.authService.isAdmin());
-    this.canMaintain.set(this.authService.isManager() || this.authService.isDeveloper());
+    this.canMaintain.set(this.authService.isManager() || this.authService.isDeveloper() || this.authService.isManteniment());
+    this.onlyMaintenance.set(this.authService.isManteniment() && !this.authService.isManager() && !this.authService.isAdmin());
+    if (this.onlyMaintenance()) this.activeTab.set('vehicles');
   }
 
   ngOnInit() {
@@ -228,6 +231,10 @@ export class DashboardComponent implements OnInit {
       return;
     }
     
+    if (this.onlyMaintenance()) {
+      this.openVehiclesTab();
+      return;
+    }
     this.loadAllData();
   }
 

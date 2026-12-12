@@ -4,6 +4,7 @@ export interface RoleFlags {
   isCapOperatiu?: boolean;
   isCapColla?: boolean;
   isSecretariat?: boolean;
+  isManteniment?: boolean;
   isGroc?: boolean;
 }
 
@@ -17,5 +18,6 @@ export function volunteerRoleChips(roles?: RoleFlags | null, isGrocFallback = fa
   if (roles?.isCapColla) chips.push({ label: 'Cap Colla', cls: 'rc-colla' });
   if (roles?.isCapOperatiu) chips.push({ label: 'Cap Operatiu', cls: 'rc-op' });
   if (roles?.isSecretariat) chips.push({ label: 'Secretariat', cls: 'rc-sec' });
+  if (roles?.isManteniment) chips.push({ label: 'Manteniment', cls: 'rc-man' });
   return chips;
 }

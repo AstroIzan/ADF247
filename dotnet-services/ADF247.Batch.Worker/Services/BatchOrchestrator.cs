@@ -15,6 +15,10 @@ public sealed class BatchOrchestrator(
 {
     private static readonly TimeZoneInfo LocalTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid");
     private const int SlotWindowMinutes = 30;
+    private const DayOfWeek ItvExpiryWeekday = DayOfWeek.Monday;
+    private const int ItvExpiryHour = 10;
+    private const int ItvExpiryMinute = 0;
+    private const int ItvWarningDays = 30;
 
     public async Task RunDueJobsAsync(DateTimeOffset utcNow, CancellationToken cancellationToken)
     {
@@ -40,6 +44,12 @@ public sealed class BatchOrchestrator(
         if (IsWithinSlot(localNow, dailySlot))
         {
             await RunDailyNotificationsAsync(localNow, dailySlot, false, cancellationToken);
+        }
+
+        var itvSlot = GetSlot(localNow, ItvExpiryHour, ItvExpiryMinute);
+        if (localNow.DayOfWeek == ItvExpiryWeekday && IsWithinSlot(localNow, itvSlot))
+        {
+            await RunItvExpiryAsync(localNow, itvSlot, false, cancellationToken);
         }
     }
 
@@ -69,6 +79,8 @@ public sealed class BatchOrchestrator(
                 await RunWeeklyConvosAsync(configuration, localNow, localNow, true, cancellationToken);
             if (request.Runbook is "all" or "daily-notifications")
                 await RunDailyNotificationsAsync(localNow, localNow, true, cancellationToken);
+            if (request.Runbook is "all" or "itv-expiry")
+                await RunItvExpiryAsync(localNow, localNow, true, cancellationToken);
             request.ProcessedAt = DateTime.UtcNow;
             await database.SaveChangesAsync(cancellationToken);
         }
@@ -476,13 +488,126 @@ public sealed class BatchOrchestrator(
             cancellationToken);
     }
 
+    private async Task RunItvExpiryAsync(
+        DateTimeOffset localNow,
+        DateTimeOffset slot,
+        bool manual,
+        CancellationToken cancellationToken)
+    {
+        const string taskName = "batch:ItvExpiryReminder";
+        var executionId = await taskExecutions.TryStartAsync(
+            taskName,
+            slot,
+            manual ? "ItvExpiryReminder started manually." : "ItvExpiryReminder started.",
+            new { scheduledFor = slot.ToString("O"), manual },
+            cancellationToken,
+            manual ? 1 : SlotWindowMinutes,
+            manual);
+        if (!executionId.HasValue)
+            return;
+
+        try
+        {
+            var adfs = await database.Adfs.AsNoTracking().OrderBy(adf => adf.Number).ToListAsync(cancellationToken);
+            var today = DateOnly.FromDateTime(localNow.Date);
+            var limit = today.AddDays(ItvWarningDays);
+            var totalVehicles = 0;
+            var totalQueued = 0;
+            var failures = new List<string>();
+            try
+            {
+                foreach (var adf in adfs)
+                {
+                    currentAdf.AdfId = adf.Id;
+                    try
+                    {
+                        var vehicles = await database.Vehicles
+                            .AsNoTracking()
+                            .Where(vehicle => vehicle.AdfId == adf.Id && vehicle.ItvDate != null && vehicle.ItvDate <= limit)
+                            .OrderBy(vehicle => vehicle.ItvDate)
+                            .ToListAsync(cancellationToken);
+                        if (vehicles.Count == 0)
+                            continue;
+
+                        var recipients = await (
+                            from role in database.Roles
+                            join user in database.Users on role.NCarnet equals user.NCarnet
+                            where role.IsManteniment && user.IsActive
+                            select user.NCarnet).Distinct().ToListAsync(cancellationToken);
+                        if (recipients.Count == 0)
+                        {
+                            logger.LogInformation("ItvExpiryReminder ADF {AdfNumber}: no hi ha membres de Manteniment.", adf.Number);
+                            continue;
+                        }
+
+                        var lines = vehicles.Select(vehicle =>
+                        {
+                            var days = vehicle.ItvDate!.Value.DayNumber - today.DayNumber;
+                            return days switch
+                            {
+                                < 0 => $"El vehicle {vehicle.Indicatiu} té l'ITV caducada fa {-days} dies.",
+                                0 => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV avui.",
+                                1 => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV en 1 dia.",
+                                _ => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV en {days} dies.",
+                            };
+                        });
+                        var body = string.Join(' ', lines) + " Revisa d'actualitzar-ho a la app o de demanar cita previa.";
+                        if (await QueueConfigurationAsync(
+                            "itv-expiry-reminder",
+                            "itv-expiry",
+                            null,
+                            null,
+                            recipients,
+                            cancellationToken,
+                            body) is not null)
+                            totalQueued++;
+                        totalVehicles += vehicles.Count;
+                    }
+                    catch (Exception exception) when (exception is not OperationCanceledException)
+                    {
+                        database.ChangeTracker.Clear();
+                        failures.Add($"ADF {adf.Number}: {exception.Message}");
+                        logger.LogError(exception, "ItvExpiryReminder failed for ADF {AdfNumber}.", adf.Number);
+                    }
+                }
+            }
+            finally
+            {
+                currentAdf.AdfId = null;
+            }
+
+            if (failures.Count > 0)
+                throw new InvalidOperationException(string.Join(" | ", failures));
+
+            await taskExecutions.CompleteAsync(
+                executionId.Value,
+                totalQueued == 0 ? "skipped" : "succeeded",
+                totalQueued == 0
+                    ? "Cap vehicle amb la ITV prop de caducar (o cap ADF amb membres de Manteniment)."
+                    : $"ItvExpiryReminder completed. Queued {totalQueued} notification(s) for {totalVehicles} vehicle(s).",
+                new { vehicles = totalVehicles, queuedNotifications = totalQueued },
+                cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            await taskExecutions.CompleteAsync(
+                executionId.Value,
+                "failed",
+                $"ItvExpiryReminder failed: {exception.Message}",
+                new { error = exception.Message },
+                cancellationToken);
+            throw;
+        }
+    }
+
     private async Task<long?> QueueConfigurationAsync(
         string configurationKey,
         string trigger,
         Convocatoria? convocatoria,
         int? convocatoriaId,
         IReadOnlyCollection<string> recipientNCarnets,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? bodyOverride = null)
     {
         if (recipientNCarnets.Count == 0)
             return null;
@@ -516,7 +641,7 @@ public sealed class BatchOrchestrator(
             Trigger = trigger,
             Status = "queued",
             Title = RenderTemplate(configuration.TitleTemplate, convocatoria),
-            Body = RenderTemplate(configuration.BodyTemplate, convocatoria),
+            Body = bodyOverride ?? RenderTemplate(configuration.BodyTemplate, convocatoria),
             PayloadJson = JsonSerializer.Serialize(payload),
             RequestedCount = 0,
             SuccessCount = 0,

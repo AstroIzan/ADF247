@@ -76,7 +76,7 @@ public sealed class SystemConfigurationController(
         if (string.IsNullOrWhiteSpace(carnet) || !await IsDeveloperAsync(cancellationToken)) return Forbid();
 
         var runbook = string.IsNullOrWhiteSpace(body?.Runbook) ? "all" : body.Runbook.Trim();
-        if (runbook is not ("all" or "weekly-convos" or "daily-notifications"))
+        if (runbook is not ("all" or "weekly-convos" or "daily-notifications" or "itv-expiry"))
             return BadRequest(new { message = "Runbook desconegut." });
 
         var request = new ManualBatchRunRequest
