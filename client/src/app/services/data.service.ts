@@ -784,6 +784,34 @@ export class DataService {
     return this.http.delete<{ id: number }>(`/intervencions/${id}`);
   }
 
+  getMaintenanceVehicles(): Observable<VehicleMaintenanceItem[]> {
+    return this.http.get<VehicleMaintenanceItem[]>('/vehicle-maintenance');
+  }
+
+  getMaintenanceDetail(id: number): Observable<VehicleMaintenanceDetail> {
+    return this.http.get<VehicleMaintenanceDetail>(`/vehicle-maintenance/${id}`);
+  }
+
+  setVehicleItv(id: number, itvDate: string | null): Observable<unknown> {
+    return this.http.put<unknown>(`/vehicle-maintenance/${id}/itv`, { itvDate });
+  }
+
+  setVehicleKms(id: number, kms: number): Observable<unknown> {
+    return this.http.put<unknown>(`/vehicle-maintenance/${id}/kms`, { kms });
+  }
+
+  addVehicleNote(id: number, text: string): Observable<unknown> {
+    return this.http.post<unknown>(`/vehicle-maintenance/${id}/notes`, { text });
+  }
+
+  completeVehicleNote(noteId: number, completed: boolean): Observable<unknown> {
+    return this.http.put<unknown>(`/vehicle-maintenance/notes/${noteId}/complete`, { completed });
+  }
+
+  deleteVehicleNote(noteId: number): Observable<unknown> {
+    return this.http.delete<unknown>(`/vehicle-maintenance/notes/${noteId}`);
+  }
+
   createTypeIncendi(name: string): Observable<TypeIncendi> {
     return this.http.post<TypeIncendi>('/intervencions/types', { name });
   }
@@ -791,6 +819,21 @@ export class DataService {
     const query = forceRefresh ? '?refresh=true' : '';
     return this.http.get<PlaAlfaMunicipalitiesStatusResponse>(`/pla-alfa/municipalities${query}`);
   }
+}
+export interface VehicleMaintenanceItem {
+  id: number; indicatiu: string; modelo?: string | null; matricula?: string | null;
+  litres: number; kms: number; itvDate: string | null; openNotes: number;
+}
+export interface VehicleNoteItem {
+  id: number; text: string; createdAt: string; createdBy: string; createdByNCarnet: string;
+  isCompleted: boolean; completedAt: string | null; completedBy: string | null;
+}
+export interface VehicleMaintenanceDetail {
+  id: number; indicatiu: string; modelo?: string | null; matricula?: string | null; litres: number; kms: number;
+  itvDate: string | null; itvUpdatedAt: string | null; itvUpdatedBy: string | null;
+  kmsUpdatedAt: string | null; kmsUpdatedBy: string | null;
+  lastForm: { at: string; by: string | null; convocatoriaId: number } | null;
+  notes: VehicleNoteItem[];
 }
 export interface TypeIncendi { id: number; name: string; }
 export interface OtherAdfEntry { adf: string; vehicle: string; firstIntervention: boolean; }

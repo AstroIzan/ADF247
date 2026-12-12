@@ -60,7 +60,7 @@
         Disponibilitat
       </button>
 
-      @if (isRealAdmin()) {
+      @if (canMaintain()) {
         <button
           (click)="openVehiclesTab()"
           [class.active]="activeTab() === 'vehicles'"
@@ -68,6 +68,8 @@
         >
           Vehicles
         </button>
+      }
+      @if (isRealAdmin()) {
         <button
           (click)="openTemplatesTab()"
           [class.active]="activeTab() === 'templates'"
@@ -115,6 +117,9 @@
                         <td>{{ vehicle.litres ? vehicle.litres + ' L' : '-' }}</td>
                         <td>{{ vehicle.kms ? vehicle.kms + ' km' : '-' }}</td>
                         <td class="vehicle-actions">
+                          @if (maintenanceId(vehicle.indicatiu); as mid) {
+                            <button class="btn btn-small btn-secondary" type="button" (click)="maintenanceOpen.set(mid)">Manteniment{{ openNotes(vehicle.indicatiu) ? ' (' + openNotes(vehicle.indicatiu) + ')' : '' }}</button>
+                          }
                           <button class="btn btn-small btn-edit" type="button" [disabled]="vehicleSaving()" (click)="editingVehicle.set(vehicle.indicatiu)">Editar</button>
                           <button class="btn btn-small btn-danger" type="button" [disabled]="vehicleSaving()" (click)="removeVehicle(vehicle.indicatiu)">Eliminar</button>
                         </td>
@@ -130,6 +135,40 @@
             <p>Carregant...</p>
           }
         </section>
+      }
+      @if (activeTab() === 'vehicles' && !isRealAdmin() && canMaintain()) {
+        <section class="content-card">
+          <div class="card-head">
+            <div>
+              <h3>Vehicles de l'ADF</h3>
+              <p>Consulta l'estat dels vehicles i gestiona'n el manteniment.</p>
+            </div>
+          </div>
+          @if (vehicleError()) { <div class="alert alert-danger">{{ vehicleError() }}</div> }
+          <div class="table-wrap">
+            <table class="logs-table">
+              <thead><tr><th>Indicatiu</th><th>Model</th><th>Matrícula</th><th>Km</th><th></th></tr></thead>
+              <tbody>
+                @for (vehicle of maintenanceVehicles(); track vehicle.id) {
+                  <tr>
+                    <td><strong>{{ vehicle.indicatiu }}</strong></td>
+                    <td>{{ vehicle.modelo || '-' }}</td>
+                    <td>{{ vehicle.matricula || '-' }}</td>
+                    <td>{{ vehicle.kms ? vehicle.kms + ' km' : '-' }}</td>
+                    <td class="vehicle-actions">
+                      <button class="btn btn-small btn-secondary" type="button" (click)="maintenanceOpen.set(vehicle.id)">Manteniment{{ vehicle.openNotes ? ' (' + vehicle.openNotes + ')' : '' }}</button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5">No hi ha vehicles configurats.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+      @if (maintenanceOpen(); as vid) {
+        <app-vehicle-maintenance-modal [vehicleId]="vid" (closed)="closeMaintenance()"></app-vehicle-maintenance-modal>
       }
       @if (showVehicleModal()) {
         <div class="modal-overlay" (click)="closeNewVehicle()">

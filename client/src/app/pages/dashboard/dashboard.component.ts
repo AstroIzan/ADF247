@@ -13,7 +13,9 @@ import {
   MessagingConfiguration,
   SystemConfiguration,
   SystemConfigurationVehicle,
+  VehicleMaintenanceItem,
 } from '../../services/data.service';
+import { VehicleMaintenanceModalComponent } from './vehicle-maintenance-modal.component';
 import { UsersModule } from '../../modules/users/users.module';
 import { ConvosModule } from '../../modules/convos/convos.module';
 import { DispoModule } from '../../modules/dispo/dispo.module';
@@ -21,7 +23,7 @@ import { DispoModule } from '../../modules/dispo/dispo.module';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, UsersModule, ConvosModule, DispoModule],
+  imports: [CommonModule, FormsModule, UsersModule, ConvosModule,   DispoModule, VehicleMaintenanceModalComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
@@ -93,9 +95,35 @@ export class DashboardComponent implements OnInit {
     this.vehicleError.set('');
   }
 
+  canMaintain = signal(false);
+  maintenanceVehicles = signal<VehicleMaintenanceItem[]>([]);
+  maintenanceOpen = signal<number | null>(null);
+
+  maintenanceId(indicatiu: string): number | null {
+    return this.maintenanceVehicles().find((v) => v.indicatiu === indicatiu)?.id ?? null;
+  }
+
+  openNotes(indicatiu: string): number {
+    return this.maintenanceVehicles().find((v) => v.indicatiu === indicatiu)?.openNotes ?? 0;
+  }
+
+  closeMaintenance() {
+    this.maintenanceOpen.set(null);
+    this.loadMaintenanceVehicles();
+  }
+
+  private loadMaintenanceVehicles() {
+    this.dataService.getMaintenanceVehicles().subscribe({
+      next: (items) => this.maintenanceVehicles.set(items),
+      error: (error) => this.vehicleError.set(error.error?.message || error.message || 'No s’han pogut carregar els vehicles.'),
+    });
+  }
+
   openVehiclesTab() {
     this.activeTab.set('vehicles');
     this.vehicleError.set('');
+    this.loadMaintenanceVehicles();
+    if (!this.isRealAdmin()) return;
     this.dataService.getSystemConfiguration().subscribe({
       next: (configuration) => this.vehicleConfig.set(configuration),
       error: (error) => this.vehicleError.set(error.error?.message || error.message || 'No s’han pogut carregar els vehicles.'),
@@ -189,6 +217,7 @@ export class DashboardComponent implements OnInit {
 
     this.isAdmin.set(this.authService.isManager());
     this.isRealAdmin.set(this.authService.isAdmin());
+    this.canMaintain.set(this.authService.isManager() || this.authService.isDeveloper());
   }
 
   ngOnInit() {

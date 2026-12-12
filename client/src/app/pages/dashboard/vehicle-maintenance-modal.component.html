@@ -1,0 +1,85 @@
+<div class="vm-overlay" (click)="closed.emit()">
+  <div class="vm-modal" (click)="$event.stopPropagation()">
+    <div class="vm-header">
+      <h3>Manteniment · {{ detail()?.indicatiu }}</h3>
+      <button class="vm-close" type="button" (click)="closed.emit()" aria-label="Tancar">&times;</button>
+    </div>
+    @if (error()) { <div class="vm-error">{{ error() }}</div> }
+    @if (detail(); as d) {
+      <div class="vm-body">
+        <section class="vm-panel">
+          <h4>Informació del vehicle</h4>
+          <dl class="vm-info">
+            <dt>Model</dt><dd>{{ d.modelo || '-' }}</dd>
+            <dt>Matrícula</dt><dd>{{ d.matricula || '-' }}</dd>
+            <dt>Litres</dt><dd>{{ d.litres ? d.litres + ' L' : '-' }}</dd>
+            <dt>Últims km</dt>
+            <dd>
+              {{ d.kms | number:'1.0-1' }} km
+              @if (d.kmsUpdatedAt) { <small>(corregit per {{ d.kmsUpdatedBy }} · {{ d.kmsUpdatedAt | date:'dd/MM/yyyy HH:mm' }})</small> }
+            </dd>
+            <dt>Últim formulari</dt>
+            <dd>
+              @if (d.lastForm) { {{ d.lastForm.by || 'Desconegut' }} <small>({{ d.lastForm.at | date:'dd/MM/yyyy HH:mm' }})</small> }
+              @else { - }
+            </dd>
+          </dl>
+
+          @if (editingKms) {
+            <div class="vm-row">
+              <input type="number" min="0" [(ngModel)]="kmsInput" aria-label="Km">
+              <button class="vm-btn vm-primary" type="button" [disabled]="busy()" (click)="saveKms()">Desar</button>
+              <button class="vm-btn" type="button" (click)="editingKms = false">Cancel·lar</button>
+            </div>
+          } @else {
+            <button class="vm-btn" type="button" (click)="editingKms = true">Corregir km</button>
+          }
+
+          <h4>ITV</h4>
+          <p class="vm-itv" [class.expired]="itvState() === 'expired'" [class.soon]="itvState() === 'soon'">
+            @switch (itvState()) {
+              @case ('none') { Sense data d'ITV }
+              @case ('expired') { ITV caducada ({{ d.itvDate | date:'dd/MM/yyyy' }}) }
+              @case ('soon') { ITV propera ({{ d.itvDate | date:'dd/MM/yyyy' }}) }
+              @default { Propera ITV: {{ d.itvDate | date:'dd/MM/yyyy' }} }
+            }
+          </p>
+          <div class="vm-row">
+            <input type="date" [(ngModel)]="itvInput" aria-label="Data ITV">
+            <button class="vm-btn vm-primary" type="button" [disabled]="busy()" (click)="saveItv()">Desar</button>
+          </div>
+          @if (d.itvUpdatedAt) { <small>Actualitzada per {{ d.itvUpdatedBy }} · {{ d.itvUpdatedAt | date:'dd/MM/yyyy HH:mm' }}</small> }
+        </section>
+
+        <section class="vm-panel">
+          <h4>Notes</h4>
+          <div class="vm-row">
+            <input type="text" maxlength="1000" placeholder="Nova nota..." [(ngModel)]="newNote" (keyup.enter)="addNote()">
+            <button class="vm-btn vm-primary" type="button" [disabled]="busy() || !newNote.trim()" (click)="addNote()">Afegir</button>
+          </div>
+          <ul class="vm-notes">
+            @for (n of d.notes; track n.id) {
+              <li [class.done]="n.isCompleted">
+                <input type="checkbox" [checked]="n.isCompleted" [disabled]="busy()" (change)="toggle(n.id, !n.isCompleted)" [attr.aria-label]="'Completar nota'">
+                <div class="vm-note-text">
+                  <span>{{ n.text }}</span>
+                  <small>
+                    Creada per {{ n.createdBy }} · {{ n.createdAt | date:'dd/MM/yyyy' }}
+                    @if (n.isCompleted) { <br><strong>Completada per {{ n.completedBy }} · {{ n.completedAt | date:'dd/MM/yyyy HH:mm' }}</strong> }
+                  </small>
+                </div>
+                @if (n.createdByNCarnet === myCarnet) {
+                  <button class="vm-del" type="button" [disabled]="busy()" (click)="remove(n.id)" aria-label="Eliminar nota">&times;</button>
+                }
+              </li>
+            } @empty {
+              <li class="vm-empty">No hi ha notes.</li>
+            }
+          </ul>
+        </section>
+      </div>
+    } @else if (!error()) {
+      <p class="vm-loading">Carregant...</p>
+    }
+  </div>
+</div>

@@ -18,6 +18,7 @@ public sealed class Adf247DbContext(DbContextOptions<Adf247DbContext> options, C
     public DbSet<Intervencio> Intervencions => Set<Intervencio>();
     public DbSet<TypeIncendi> TypeIncendis => Set<TypeIncendi>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<VehicleNote> VehicleNotes => Set<VehicleNote>();
     public DbSet<UserHoursSummary> UserHoursSummaries => Set<UserHoursSummary>();
     public DbSet<SystemConfiguration> SystemConfigurations => Set<SystemConfiguration>();
     public DbSet<PlaAlfaMunicipalitySelection> PlaAlfaMunicipalitySelections => Set<PlaAlfaMunicipalitySelection>();
@@ -53,6 +54,9 @@ public sealed class Adf247DbContext(DbContextOptions<Adf247DbContext> options, C
                     break;
                 case Vehicle { AdfId: 0 } vehicle:
                     vehicle.AdfId = CurrentAdfId ?? throw new InvalidOperationException("No se ha podido determinar la ADF del vehículo.");
+                    break;
+                case VehicleNote { AdfId: 0 } note:
+                    note.AdfId = CurrentAdfId ?? throw new InvalidOperationException("No se ha podido determinar la ADF de la nota.");
                     break;
                 case PlaAlfaMunicipalitySelection { AdfId: 0 } selection:
                     selection.AdfId = CurrentAdfId ?? throw new InvalidOperationException("No se ha podido determinar la ADF del Pla Alfa.");
@@ -186,7 +190,21 @@ public sealed class Adf247DbContext(DbContextOptions<Adf247DbContext> options, C
             entity.Property(item => item.Matricula).HasMaxLength(30);
             entity.Property(item => item.Litres).HasPrecision(18, 2);
             entity.Property(item => item.Kms).HasPrecision(18, 2);
+            entity.Property(item => item.ItvUpdatedByNCarnet).HasMaxLength(50);
+            entity.Property(item => item.KmsUpdatedByNCarnet).HasMaxLength(50);
             entity.HasIndex(item => new { item.AdfId, item.Indicatiu }).IsUnique();
+            entity.HasQueryFilter(item => CurrentAdfId == null || item.AdfId == CurrentAdfId);
+        });
+
+        modelBuilder.Entity<VehicleNote>(entity =>
+        {
+            entity.ToTable("VehicleNotes");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Text).HasMaxLength(1000).IsRequired();
+            entity.Property(item => item.CreatedByNCarnet).HasMaxLength(50).IsRequired();
+            entity.Property(item => item.CompletedByNCarnet).HasMaxLength(50);
+            entity.Property(item => item.CreatedAt).HasDefaultValueSql("sysutcdatetime()").ValueGeneratedOnAdd();
+            entity.HasOne<Vehicle>().WithMany().HasForeignKey(item => item.VehicleId).OnDelete(DeleteBehavior.Cascade);
             entity.HasQueryFilter(item => CurrentAdfId == null || item.AdfId == CurrentAdfId);
         });
 
