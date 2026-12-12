@@ -536,31 +536,38 @@ public sealed class BatchOrchestrator(
                             select user.NCarnet).Distinct().ToListAsync(cancellationToken);
                         if (recipients.Count == 0)
                         {
-                            logger.LogInformation("ItvExpiryReminder ADF {AdfNumber}: no hi ha membres de Manteniment.", adf.Number);
-                            continue;
+                            recipients = await (
+                                from role in database.Roles
+                                join user in database.Users on role.NCarnet equals user.NCarnet
+                                where (role.IsCapOperatiu || role.IsCapColla) && user.IsActive
+                                select user.NCarnet).Distinct().ToListAsync(cancellationToken);
+                            logger.LogInformation("ItvExpiryReminder ADF {AdfNumber}: sense Manteniment, s'avisa Caps ({Count}).", adf.Number, recipients.Count);
                         }
+                        if (recipients.Count == 0)
+                            continue;
 
-                        var lines = vehicles.Select(vehicle =>
+                        foreach (var vehicle in vehicles)
                         {
                             var days = vehicle.ItvDate!.Value.DayNumber - today.DayNumber;
-                            return days switch
+                            var expired = days < 0;
+                            var when = days switch
                             {
-                                < 0 => $"El vehicle {vehicle.Indicatiu} té l'ITV caducada fa {-days} dies.",
-                                0 => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV avui.",
-                                1 => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV en 1 dia.",
-                                _ => $"Al vehicle {vehicle.Indicatiu} li caduca l'ITV en {days} dies.",
+                                < 0 => $"li va caducar l'ITV fa {-days} {(days == -1 ? "dia" : "dies")}",
+                                0 => "li caduca l'ITV avui",
+                                1 => "li caduca l'ITV en 1 dia",
+                                _ => $"li caduca l'ITV en {days} dies",
                             };
-                        });
-                        var body = string.Join(' ', lines) + " Revisa d'actualitzar-ho a la app o de demanar cita previa.";
-                        if (await QueueConfigurationAsync(
-                            "itv-expiry-reminder",
-                            "itv-expiry",
-                            null,
-                            null,
-                            recipients,
-                            cancellationToken,
-                            body) is not null)
-                            totalQueued++;
+                            var body = $"Al vehicle {vehicle.Indicatiu} {when}. Revisa d'actualitzar-ho a la app o de demanar cita previa.";
+                            if (await QueueConfigurationAsync(
+                                expired ? "itv-expired-reminder" : "itv-expiry-reminder",
+                                expired ? "itv-expired" : "itv-expiry",
+                                null,
+                                null,
+                                recipients,
+                                cancellationToken,
+                                body) is not null)
+                                totalQueued++;
+                        }
                         totalVehicles += vehicles.Count;
                     }
                     catch (Exception exception) when (exception is not OperationCanceledException)
@@ -583,7 +590,7 @@ public sealed class BatchOrchestrator(
                 executionId.Value,
                 totalQueued == 0 ? "skipped" : "succeeded",
                 totalQueued == 0
-                    ? "Cap vehicle amb la ITV prop de caducar (o cap ADF amb membres de Manteniment)."
+                    ? "Cap vehicle amb la ITV prop de caducar o caducada."
                     : $"ItvExpiryReminder completed. Queued {totalQueued} notification(s) for {totalVehicles} vehicle(s).",
                 new { vehicles = totalVehicles, queuedNotifications = totalQueued },
                 cancellationToken);
