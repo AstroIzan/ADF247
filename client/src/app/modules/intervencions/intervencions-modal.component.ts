@@ -6,14 +6,14 @@ import {
   BomberEntry, Convocatoria, DataService, Intervencio, IntervencioContext, IntervencioPayload, OtherAdfEntry, TypeIncendi,
 } from '../../services/data.service';
 import { volunteerRoleChips } from '../shared/role-chips';
-import { Time24Component } from '../shared/time-fields.component';
+import { Time24Component, Date24Component } from '../shared/time-fields.component';
 
 const DEFAULT_CENTER: L.LatLngTuple = [41.7, 1.8];
 
 @Component({
   selector: 'app-intervencions-modal',
   standalone: true,
-  imports: [Time24Component, CommonModule, FormsModule],
+  imports: [Date24Component, Time24Component, CommonModule, FormsModule],
   templateUrl: './intervencions-modal.component.html',
   styleUrl: './intervencions-modal.component.css',
 })

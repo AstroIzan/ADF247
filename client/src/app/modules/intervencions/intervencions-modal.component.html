@@ -12,7 +12,7 @@
         <div class="iv-toolbar">
           @if (!convocatoria) {
             <label>Dia
-              <input type="date" [ngModel]="listDate()" (ngModelChange)="changeListDate($event)" />
+              <app-date24 [ngModel]="listDate()" (ngModelChange)="changeListDate($event)"></app-date24>
             </label>
           }
           <button type="button" class="iv-btn iv-primary" (click)="openNew()">+ Nova intervenció</button>
@@ -74,7 +74,7 @@
           <section>
             <h3>Data i hores</h3>
             <div class="iv-grid">
-              <label>Data<input type="date" [ngModel]="f.date" (ngModelChange)="update('date', $event); refreshContext()" /></label>
+              <label>Data<app-date24 [ngModel]="f.date" (ngModelChange)="update('date', $event); refreshContext()"></app-date24></label>
               <label>Hora d'avís<app-time24 [value]="f.noticeTime" (valueChange)="update('noticeTime', $event); refreshContext()" /></label>
               <label>Inici actuació<app-time24 [value]="f.startTime" (valueChange)="update('startTime', $event)" /></label>
               <label>Final actuació<app-time24 [value]="f.endTime" (valueChange)="update('endTime', $event)" /></label>

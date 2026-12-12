@@ -1,3 +1,4 @@
+import { Date24Component } from '../../modules/shared/time-fields.component';
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-system-configuration',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [Date24Component, CommonModule, FormsModule],
   templateUrl: './system-configuration.component.html',
   styleUrl: './system-configuration.component.css',
 })

@@ -105,8 +105,8 @@
   @if (activeTab() === 'intervencions') {
   <section class="hours-table-card iv-filters">
     <div class="iv-filter-grid">
-      <label>Des de<input type="date" [value]="fDateFrom()" (change)="fDateFrom.set($any($event.target).value)" /></label>
-      <label>Fins a<input type="date" [value]="fDateTo()" (change)="fDateTo.set($any($event.target).value)" /></label>
+      <label>Des de<app-date24 [value]="fDateFrom()" (valueChange)="fDateFrom.set($event)"></app-date24></label>
+      <label>Fins a<app-date24 [value]="fDateTo()" (valueChange)="fDateTo.set($event)"></app-date24></label>
       <label>Població
         <select [value]="fMunicipality()" (change)="fMunicipality.set($any($event.target).value)">
           <option value="">Totes</option>
@@ -236,21 +236,7 @@
               <div><small>Verds</small><strong>{{ iv.totalVerds }}</strong></div>
             </div>
             <p class="iv-sub">Propis {{ iv.ownGrocs }}/{{ iv.ownVerds }} · Altres ADF {{ iv.otherAdfsGrocs }}/{{ iv.otherAdfsVerds }}</p>
-            <button type="button" class="vol-toggle" (click)="volunteersOpen.set(!volunteersOpen())">
-              <span>Voluntaris de la nostra ADF</span><span>{{ volunteersOpen() ? '▲' : '▼' }}</span>
-            </button>
-            @if (volunteersOpen()) {
-              @if (ownVolunteers(iv).length) {
-                <ul class="vol-list">
-                  @for (v of ownVolunteers(iv); track v.id) {
-                    <li><span class="vol-name">{{ v.name }}@if (v.nIndicatiu) { · {{ v.nIndicatiu }} }</span>
-                      @for (c of v.chips; track c.label) { <span [class]="'rchip ' + c.cls">{{ c.label }}</span> }</li>
-                  }
-                </ul>
-              } @else {
-                <p class="iv-sub">No hi ha el detall dels voluntaris d'aquesta intervenció.</p>
-              }
-            }
+            <button type="button" class="vol-toggle vol-detail-btn" (click)="volunteersOpen.set(true)">Detall dels voluntaris</button>
           </section>
           <section class="iv-box iv-wide">
             <h4>Vehicles</h4>
@@ -283,6 +269,29 @@
         </div>
       </div>
     </div>
+  }
+
+  @if (viewIntervencio(); as iv) {
+    @if (volunteersOpen()) {
+      <div class="hours-overlay hours-overlay-top" (click)="volunteersOpen.set(false)">
+        <div class="hours-modal hours-modal-small" (click)="$event.stopPropagation()">
+          <div class="hours-modal-head">
+            <h3>Voluntaris de la nostra ADF</h3>
+            <button type="button" class="eye-btn" (click)="volunteersOpen.set(false)">&times;</button>
+          </div>
+          @if (ownVolunteers(iv).length) {
+            <ul class="vol-list">
+              @for (v of ownVolunteers(iv); track v.id) {
+                <li><span class="vol-name">{{ v.name }}@if (v.nIndicatiu) { · {{ v.nIndicatiu }} }</span>
+                  @for (c of v.chips; track c.label) { <span [class]="'rchip ' + c.cls">{{ c.label }}</span> }</li>
+              }
+            </ul>
+          } @else {
+            <p class="iv-sub">No hi ha el detall dels voluntaris d'aquesta intervenció.</p>
+          }
+        </div>
+      </div>
+    }
   }
 
   @if (editIntervencio(); as ed) {

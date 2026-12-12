@@ -176,8 +176,8 @@
 
       <article class="settings-panel campaign-panel">
         <div class="campaign-form-grid">
-          <label>Inici de campanya <input type="date" [(ngModel)]="configuration.campaignStartDate"></label>
-          <label>Final de campanya <input type="date" [(ngModel)]="configuration.campaignEndDate"></label>
+          <label>Inici de campanya <app-date24 [(ngModel)]="configuration.campaignStartDate"></app-date24></label>
+          <label>Final de campanya <app-date24 [(ngModel)]="configuration.campaignEndDate"></app-date24></label>
           <label>No respostes mínimes <input type="number" min="0" max="365" [(ngModel)]="configuration.unansweredPenaltyThreshold"></label>
           <label>Hores per no resposta <input type="number" min="0" max="24" step="0.5" [(ngModel)]="configuration.unansweredPenaltyHours"></label>
           <label>Hores per no assistència <input type="number" min="0" max="24" step="0.5" [(ngModel)]="configuration.noShowPenaltyHours"></label>

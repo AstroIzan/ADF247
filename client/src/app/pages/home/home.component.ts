@@ -7,11 +7,11 @@ import { CampaignVehicleCatalogItem, DataService, CampaignFormContext, CampaignF
 import { DateFormatService } from '../../services/date-format.service';
 
 import { IntervencionsModalComponent } from '../../modules/intervencions/intervencions-modal.component';
-import { Time24Component, Datetime24Component } from '../../modules/shared/time-fields.component';
+import { Time24Component, Datetime24Component, Date24Component } from '../../modules/shared/time-fields.component';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [Time24Component, Datetime24Component, CommonModule, IntervencionsModalComponent],
+  imports: [Date24Component, Time24Component, Datetime24Component, CommonModule, IntervencionsModalComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })

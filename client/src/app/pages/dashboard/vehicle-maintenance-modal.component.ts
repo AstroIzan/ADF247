@@ -1,3 +1,4 @@
+import { Date24Component } from '../../modules/shared/time-fields.component';
 import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,7 @@ import { DataService, VehicleMaintenanceDetail } from '../../services/data.servi
 @Component({
   selector: 'app-vehicle-maintenance-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [Date24Component, CommonModule, FormsModule, DatePipe],
   templateUrl: './vehicle-maintenance-modal.component.html',
   styleUrl: './vehicle-maintenance-modal.component.css',
 })

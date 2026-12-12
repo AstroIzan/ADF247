@@ -1,3 +1,4 @@
+import { Date24Component } from '../shared/time-fields.component';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CampaignFormRecord, DataService, User } from '../../services/data.service';
@@ -5,7 +6,7 @@ import { CampaignFormRecord, DataService, User } from '../../services/data.servi
 @Component({
   selector: 'app-campaign-forms',
   standalone: true,
-  imports: [CommonModule],
+  imports: [Date24Component, CommonModule],
   templateUrl: './campaign-forms.component.html',
   styleUrl: './campaign-forms.component.css',
 })

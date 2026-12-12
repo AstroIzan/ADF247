@@ -13,8 +13,8 @@
           </div>
 
           <div class="cf-filters">
-            <label>Des de<input type="date" [value]="fDateFrom()" (change)="fDateFrom.set($any($event.target).value)" /></label>
-            <label>Fins a<input type="date" [value]="fDateTo()" (change)="fDateTo.set($any($event.target).value)" /></label>
+            <label>Des de<app-date24 [value]="fDateFrom()" (valueChange)="fDateFrom.set($event)"></app-date24></label>
+            <label>Fins a<app-date24 [value]="fDateTo()" (valueChange)="fDateTo.set($event)"></app-date24></label>
             <label>Usuari
               <select [value]="fUser()" (change)="fUser.set($any($event.target).value)">
                 <option value="">Tots</option>

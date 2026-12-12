@@ -1,3 +1,4 @@
+import { Date24Component } from '../../modules/shared/time-fields.component';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as L from 'leaflet';
@@ -11,7 +12,7 @@ import { IntervencionsModalComponent } from '../../modules/intervencions/interve
 @Component({
   selector: 'app-hours-summary',
   standalone: true,
-  imports: [CommonModule, IntervencionsModalComponent, CampaignFormsComponent],
+  imports: [Date24Component, CommonModule, IntervencionsModalComponent, CampaignFormsComponent],
   templateUrl: './hours-summary.component.html',
   styleUrl: './hours-summary.component.css',
 })

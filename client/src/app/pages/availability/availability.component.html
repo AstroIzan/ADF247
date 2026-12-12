@@ -131,11 +131,11 @@
             <div class="av-field-pair">
               <label class="av-field">
                 <small>Dia d'inici</small>
-                <input type="date" [value]="form().fromDate" (change)="updateFormField('fromDate', $any($event.target).value)" />
+                <app-date24 [value]="form().fromDate" (valueChange)="updateFormField('fromDate', $event)"></app-date24>
               </label>
               <label class="av-field">
                 <small>Dia de fi</small>
-                <input type="date" [min]="form().fromDate" [value]="form().toDate" (change)="updateFormField('toDate', $any($event.target).value)" />
+                <app-date24 [value]="form().toDate" (valueChange)="updateFormField('toDate', $event)"></app-date24>
               </label>
             </div>
           </div>

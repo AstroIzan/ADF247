@@ -1279,11 +1279,9 @@
           @if (!isWeeklyCreationSelected() && !isIncendiTypeSelected() && isGuardiaTypeSelected()) {
             <div class="form-group">
               <label>Data (dia seleccionat)</label>
-              <input
-                type="date"
+              <app-date24
                 [value]="createConvoForm().date"
-                (change)="updateCreateConvoField('date', $any($event.target).value)"
-              />
+                (valueChange)="updateCreateConvoField('date', $event)"></app-date24>
             </div>
           }
 
@@ -1336,19 +1334,15 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label>Dia d'inici</label>
-                <input
-                  type="date"
+                <app-date24
                   [value]="createConvoForm().semanalRangeStart"
-                  (change)="updateCreateConvoField('semanalRangeStart', $any($event.target).value)"
-                />
+                  (valueChange)="updateCreateConvoField('semanalRangeStart', $event)"></app-date24>
               </div>
               <div class="form-group">
                 <label>Dia de fi</label>
-                <input
-                  type="date"
+                <app-date24
                   [value]="createConvoForm().semanalRangeEnd"
-                  (change)="updateCreateConvoField('semanalRangeEnd', $any($event.target).value)"
-                />
+                  (valueChange)="updateCreateConvoField('semanalRangeEnd', $event)"></app-date24>
               </div>
             </div>
 
@@ -1418,11 +1412,9 @@
           } @else if (isIncendiTypeSelected()) {
             <div class="form-group">
               <label>Data (dia en curs)</label>
-              <input
-                type="date"
+              <app-date24
                 [value]="createConvoForm().date"
-                disabled
-              />
+                [disabled]="true"></app-date24>
             </div>
 
             <div class="form-group">

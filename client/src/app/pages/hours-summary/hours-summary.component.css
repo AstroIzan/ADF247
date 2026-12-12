@@ -365,3 +365,7 @@
 .iv-dot-own { background: #f0b000; border: 2px solid #cf8f00; }
 .iv-dot-bomb { background: #ef4444; border: 2px solid #b42318; margin-left: 8px; }
 .iv-box .vol-toggle { margin-top: 8px; }
+
+.hours-overlay-top { z-index: 1100; }
+.hours-modal-small { width: min(480px, 100%); }
+.iv-box .vol-detail-btn { display: block; width: 100%; justify-content: center; text-align: center; }
