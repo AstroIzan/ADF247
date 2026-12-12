@@ -69,6 +69,13 @@
           </label>
         </section>
       </form>
+      <section class="card notif-card">
+        <h4>Notificacions</h4>
+        <p class="notif-status" [class.ok]="pushService.permission() === 'granted' && pushService.isDeviceReady()">
+          {{ pushService.permission() === 'granted' && pushService.isDeviceReady() ? 'Actives en aquest dispositiu' : 'Inactives en aquest dispositiu' }}
+        </p>
+        <button type="button" class="btn btn-secondary" (click)="openNotifications.emit()">Gestionar notificacions</button>
+      </section>
     </div>
 
     <div class="modal-footer">

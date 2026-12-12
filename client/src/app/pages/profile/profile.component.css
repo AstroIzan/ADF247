@@ -52,3 +52,7 @@
   .form-row { grid-template-columns: 1fr; }
   .modal-footer .btn { flex: 1; }
 }
+
+.notif-card { margin-top: 12px; }
+.notif-status { margin: 0 0 10px; font-weight: 600; color: #a30824; }
+.notif-status.ok { color: #107c10; }

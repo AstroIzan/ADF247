@@ -72,6 +72,11 @@ export class App {
     this.profileComponent?.openModal();
   }
 
+  openNotificationsFromProfile() {
+    this.profileComponent?.closeModal();
+    this.openNotificationsModal();
+  }
+
   openNotificationsModal() {
     this.settingsComponent?.openModal();
   }
@@ -98,11 +103,6 @@ export class App {
 
   openProfileFromMenu() {
     this.openProfileModal();
-    this.closeMobileMenu();
-  }
-
-  openNotificationsFromMenu() {
-    this.openNotificationsModal();
     this.closeMobileMenu();
   }
 

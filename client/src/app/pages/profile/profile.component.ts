@@ -1,8 +1,9 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { DataService } from '../../services/data.service';
+import { PushNotificationsService } from '../../services/push-notifications.service';
 
 interface EditForm {
   name: string;
@@ -29,6 +30,9 @@ interface EditForm {
   styleUrl: './profile.component.css',
 })
 export class ProfileComponent implements OnInit {
+  @Output() openNotifications = new EventEmitter<void>();
+  readonly pushService = inject(PushNotificationsService);
+
   showModal = signal(false);
   isLoading = signal(false);
   errorMessage = signal('');
